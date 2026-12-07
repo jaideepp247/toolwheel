@@ -5,7 +5,12 @@ for d in "$SNAP"/usr/lib/*/ImageMagick-*/modules-*/coders; do
   [ -d "$d" ] && export MAGICK_CODER_MODULE_PATH="$d" MAGICK_FILTER_MODULE_PATH="${d%/coders}/filters"
 done
 for d in "$SNAP"/etc/ImageMagick-*; do [ -d "$d" ] && export MAGICK_CONFIGURE_PATH="$d"; done
-for d in "$SNAP"/usr/lib/*/libheif/plugins; do [ -d "$d" ] && export LIBHEIF_PLUGIN_PATH="$d"; done
+# The GNOME extension prunes libheif plugins the platform snap already ships, so look in both.
+heif=""
+for d in "$SNAP"/usr/lib/*/libheif/plugins "$SNAP"/gnome-platform/usr/lib/*/libheif/plugins; do
+  [ -d "$d" ] && heif="${heif:+$heif:}$d"
+done
+[ -n "$heif" ] && export LIBHEIF_PLUGIN_PATH="$heif"
 for d in "$SNAP"/usr/share/ghostscript/*/Resource/Init; do
   [ -d "$d" ] && export GS_LIB="$d:${d%/Init}/Font:$SNAP/usr/share/ghostscript/fonts:$SNAP/usr/share/fonts"
 done

@@ -21,11 +21,8 @@ jobs:
           bundle: toolwheel.flatpak
           manifest-path: build-aux/flatpak/io.github.jaideepp247.Toolwheel.json
           cache-key: flatpak-builder-${{ hashFiles('build-aux/flatpak/*.json') }}
-
-      - name: Flathub lint (manifest and built repo)
-        run: |
-          flatpak-builder-lint manifest build-aux/flatpak/io.github.jaideepp247.Toolwheel.json
-          flatpak-builder-lint repo repo
+          # Like Flathub's builders: copy screenshots into the repo so the linter accepts them.
+          mirror-screenshots-url: https://dl.flathub.org/media
 
       - name: Smoke test inside the sandbox
         run: |
@@ -35,3 +32,8 @@ jobs:
           flatpak run --command=magick io.github.jaideepp247.Toolwheel -size 64x48 gradient:teal-violet "$HOME/smoke/photo.png"
           flatpak run io.github.jaideepp247.Toolwheel --run image.to_webp "$HOME/smoke/photo.png"
           test -s "$HOME/smoke/photo.webp"
+
+      - name: Flathub lint (manifest and built repo)
+        run: |
+          flatpak-builder-lint manifest build-aux/flatpak/io.github.jaideepp247.Toolwheel.json
+          flatpak-builder-lint repo repo
