@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -44,7 +45,11 @@ def main(argv: list[str]) -> int:
         locked = registry.locked(caps)
         if locked:
             pkgs = sorted({APT_PACKAGES.get(n, n) for n in locked})
-            print(f"\n{sum(locked.values())} operations need: sudo apt install {' '.join(pkgs)}")
+            if os.environ.get("SNAP") or os.path.exists("/.flatpak-info"):
+                print(f"\n{sum(locked.values())} operations need {', '.join(sorted(locked))}, "
+                      "which this package doesn't include.")
+            else:
+                print(f"\n{sum(locked.values())} operations need: sudo apt install {' '.join(pkgs)}")
         print(f"\n{len(registry)} operations registered.")
         return 0
 

@@ -21,6 +21,7 @@ jobs:
           sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
           snap connections toolwheel
           toolwheel --caps
+          snap run --shell toolwheel -c 'echo "LIBHEIF_PLUGIN_PATH=$LIBHEIF_PLUGIN_PATH"; ls "$LIBHEIF_PLUGIN_PATH" || true; magick-im7.q16 -list format | grep -iE " (heic|avif|webp|jxl)" || true; magick-im7.q16 -list delegate | grep -i heic || true' || true
           mkdir -p "$HOME/smoke"
           cd "$HOME/smoke"
           # make inputs with the host's tools, convert them with the snap's
