@@ -42,6 +42,7 @@ def main() -> int:
     ap.add_argument("--category", default="convert", choices=["convert", "tool", "action"])
     ap.add_argument("--select", type=int, default=1)
     ap.add_argument("--size", default="1000x760")
+    ap.add_argument("--progress", type=float, default=0.62)
     args = ap.parse_args()
 
     Adw.init()
@@ -96,8 +97,8 @@ def main() -> int:
                 view.activate(groups[0])
         elif args.state == "running":
             view.wheel.set_state(W.RUNNING)
-            view.wheel.set_progress(0.62)
-            view.wheel.set_text("62%", "Working…")
+            view.wheel.set_progress(args.progress)
+            view.wheel.set_text(f"{round(args.progress * 100)}%", "Working…")
             view.tabs.set_visible(False)
             view.footer.set_visible_child_name("running")
         elif args.state in ("done", "error"):
