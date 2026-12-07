@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
+import os
 import sys
 
-sys.path.insert(1, "@PKGDATADIR@")
+# Find the package next to this launcher first (relocated installs: snap, AppImage…),
+# then at the configured prefix.
+_here = os.path.dirname(os.path.realpath(__file__))
+for _dir in (os.path.join(_here, "..", "share", "toolwheel"), "@PKGDATADIR@"):
+    if os.path.isdir(os.path.join(_dir, "toolwheel")):
+        sys.path.insert(1, os.path.abspath(_dir))
+        break
 
 from toolwheel.__main__ import main  # noqa: E402
 

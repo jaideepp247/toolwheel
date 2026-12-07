@@ -1,0 +1,42 @@
+name: Snap
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  snap:
+    name: Build and test the snap
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: snapcore/action-build@v1
+        id: build
+
+      - name: Install and smoke test (strict confinement)
+        run: |
+          sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
+          snap connections toolwheel
+          toolwheel --caps
+          mkdir -p "$HOME/smoke"
+          cd "$HOME/smoke"
+          # make inputs with the host's tools, convert them with the snap's
+          sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
+          convert -size 64x48 gradient:teal-violet photo.png
+          convert photo.png doc.pdf && cp doc.pdf doc2.pdf
+          toolwheel --run image.to_webp photo.png
+          toolwheel --run image.to_avif photo.png
+          toolwheel --run pdf.merge doc.pdf doc2.pdf
+          toolwheel --run pdf.to_png doc.pdf
+          toolwheel --run pdf.compress doc.pdf
+          toolwheel --run image.to_pdf photo.png
+          ls -la
+          test -s photo.webp && test -s photo.avif && test -s "doc (merged).pdf" && test -s "doc (compressed).pdf"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolwheel-snap
+          path: ${{ steps.build.outputs.snap }}

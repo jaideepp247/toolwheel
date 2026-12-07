@@ -1,0 +1,12 @@
+#!/bin/sh
+# Point the bundled converters at their data inside the snap; their built-in paths
+# (/usr/lib/…, /usr/share/…) refer to the host, which a strict snap can't see.
+for d in "$SNAP"/usr/lib/*/ImageMagick-*/modules-*/coders; do
+  [ -d "$d" ] && export MAGICK_CODER_MODULE_PATH="$d" MAGICK_FILTER_MODULE_PATH="${d%/coders}/filters"
+done
+for d in "$SNAP"/etc/ImageMagick-*; do [ -d "$d" ] && export MAGICK_CONFIGURE_PATH="$d"; done
+for d in "$SNAP"/usr/lib/*/libheif/plugins; do [ -d "$d" ] && export LIBHEIF_PLUGIN_PATH="$d"; done
+for d in "$SNAP"/usr/share/ghostscript/*/Resource/Init; do
+  [ -d "$d" ] && export GS_LIB="$d:${d%/Init}/Font:$SNAP/usr/share/ghostscript/fonts:$SNAP/usr/share/fonts"
+done
+exec "$@"

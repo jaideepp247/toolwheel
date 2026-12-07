@@ -1,0 +1,91 @@
+name: toolwheel
+base: core26
+adopt-info: toolwheel
+title: Toolwheel
+summary: Drag a file, tap a key, drop it on the wheel
+description: |
+  Toolwheel is an offline file converter with a frosted-glass wheel. Open a file with
+  it, or drag a file and tap Shift with the Toolwheel GNOME Shell extension installed,
+  and a wheel of formats appears. Pick one and the result lands next to the original.
+  Nothing is uploaded and nothing is overwritten.
+
+  Converts images (PNG, JPG, WebP, AVIF, HEIC, JPEG XL, GIF, TIFF, ICO, PDF), video and
+  audio (MP4, WebM, MKV, MP3, FLAC, Opus…), PDFs, Markdown and archives, and has tools
+  to compress, resize, rotate, merge and split.
+
+  The drag-and-tap gesture needs the Toolwheel GNOME Shell extension, available from
+  the project's releases. Source code: https://github.com/jaideepp247/toolwheel
+grade: stable
+confinement: strict
+license: GPL-3.0-or-later
+contact: https://github.com/jaideepp247/toolwheel/issues
+issues: https://github.com/jaideepp247/toolwheel/issues
+source-code: https://github.com/jaideepp247/toolwheel
+website: https://github.com/jaideepp247/toolwheel
+icon: data/icons/io.github.jaideepp247.Toolwheel.svg
+
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  # The GNOME Shell extension wakes the app over D-Bus for the drag gesture.
+  toolwheel-dbus:
+    interface: dbus
+    bus: session
+    name: io.github.jaideepp247.Toolwheel
+
+apps:
+  toolwheel:
+    command-chain: [bin/launch]
+    command: usr/bin/toolwheel
+    extensions: [gnome]
+    common-id: io.github.jaideepp247.Toolwheel
+    desktop: usr/share/applications/io.github.jaideepp247.Toolwheel.desktop
+    slots: [toolwheel-dbus]
+    plugs: [home, removable-media]
+
+parts:
+  launch:
+    plugin: dump
+    source: snap/local
+    organize:
+      launch: bin/launch
+
+  toolwheel:
+    plugin: meson
+    source: .
+    meson-parameters:
+      - --prefix=/usr
+      - -Dnautilus_extension=false
+      - -Dgnome_shell_extension=false
+      - -Dautostart=false
+    parse-info: [usr/share/metainfo/io.github.jaideepp247.Toolwheel.metainfo.xml]
+    build-packages: [meson, ninja-build, desktop-file-utils, appstream]
+    stage-packages:
+      - python3
+      - python3-gi
+      - gir1.2-gtk-4.0
+      - gir1.2-adw-1
+    override-build: |
+      craftctl default
+      # Launch through the snap, and use the icon shipped inside it.
+      sed -i \
+        -e 's|^Exec=.*/toolwheel\(.*\)$|Exec=toolwheel\1|' \
+        -e 's|^Icon=.*$|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/io.github.jaideepp247.Toolwheel.svg|' \
+        "$CRAFT_PART_INSTALL/usr/share/applications/io.github.jaideepp247.Toolwheel.desktop"
+      # D-Bus activation files can't be exported from a snap.
+      rm -rf "$CRAFT_PART_INSTALL/usr/share/dbus-1"
+
+  backends:
+    plugin: nil
+    stage-packages:
+      - ffmpeg
+      - imagemagick
+      - libheif-plugin-libde265
+      - libheif-plugin-dav1d
+      - libheif-plugin-aomenc
+      - poppler-utils
+      - ghostscript
+      - pandoc
+      - 7zip

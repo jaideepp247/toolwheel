@@ -174,6 +174,7 @@ export default class ToolwheelExtension extends Extension {
         const candidates = [
             GLib.find_program_in_path('toolwheel'),
             GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'toolwheel']),
+            '/snap/bin/toolwheel',
         ];
         const exe = candidates.find(p => p && GLib.file_test(p, GLib.FileTest.IS_EXECUTABLE));
         const argv = exe

@@ -14,7 +14,8 @@ from .config import cache_home
 
 # logical tool name -> candidate executables, in order of preference
 TOOLS: dict[str, tuple[str, ...]] = {
-    "magick": ("magick", "convert"),
+    # magick-im7.* / convert-im6.*: the real names when distro alternatives aren't set up (snaps)
+    "magick": ("magick", "magick-im7.q16", "magick-im7.q16hdri", "convert", "convert-im6.q16"),
     "ffmpeg": ("ffmpeg",),
     "ffprobe": ("ffprobe",),
     "gs": ("gs",),
