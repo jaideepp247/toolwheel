@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jaideepp247.Toolwheel</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Toolwheel</name>
+  <summary>Drop a file, pick a format</summary>
+  <developer id="io.github.jaideepp247">
+    <name>Jai Deep</name>
+  </developer>
+  <description>
+    <p>
+      Toolwheel converts files offline. Open a file with it and a frosted-glass wheel
+      appears: pick a format, press Enter, done. Nothing is uploaded anywhere.
+    </p>
+    <ul>
+      <li>Images: PNG, JPG, WebP, AVIF, HEIC, JPEG XL, GIF, TIFF, ICO, PDF</li>
+      <li>Video and audio: MP4, WebM, MKV, MOV, GIF, MP3, M4A, FLAC, Opus and more</li>
+      <li>Documents, spreadsheets and slides through LibreOffice; Markdown through pandoc</li>
+      <li>PDF: to images or text, merge, split, compress</li>
+      <li>Archives: ZIP, TAR, 7z, and extracting them</li>
+      <li>Tools: compress, resize, rotate, strip metadata, normalise audio</li>
+      <li>Actions: copy, copy path, move, open terminal here, show in Files</li>
+    </ul>
+    <p>Keyboard first: arrows to choose, Enter to apply, Shift/Ctrl/Alt to switch rings, type to search.</p>
+  </description>
+  <launchable type="desktop-id">io.github.jaideepp247.Toolwheel.desktop</launchable>
+  <url type="homepage">https://github.com/jaideepp247/toolwheel</url>
+  <url type="bugtracker">https://github.com/jaideepp247/toolwheel/issues</url>
+  <url type="vcs-browser">https://github.com/jaideepp247/toolwheel</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The convert wheel</caption>
+      <image>https://raw.githubusercontent.com/jaideepp247/toolwheel/main/docs/screenshots/convert-dark.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Light theme</caption>
+      <image>https://raw.githubusercontent.com/jaideepp247/toolwheel/main/docs/screenshots/convert-light.jpg</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">600</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-10-18">
+      <description>
+        <p>First release: convert, tools and actions wheels with a frosted-glass look.</p>
+      </description>
+    </release>
+  </releases>
+</component>

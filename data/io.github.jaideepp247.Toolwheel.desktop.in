@@ -1,0 +1,18 @@
+[Desktop Entry]
+Name=Toolwheel
+GenericName=File Converter
+Comment=Drop a file, pick a format
+Exec=@BINDIR@/toolwheel %F
+Icon=io.github.jaideepp247.Toolwheel
+Terminal=false
+Type=Application
+Categories=Utility;GTK;
+Keywords=convert;converter;compress;resize;rotate;merge;pdf;image;video;audio;webp;heic;
+StartupNotify=false
+X-GNOME-UsesNotifications=true
+MimeType=image/png;image/jpeg;image/webp;image/gif;image/bmp;image/tiff;image/heif;image/heic;image/avif;image/jxl;image/svg+xml;image/x-icon;image/vnd.microsoft.icon;image/x-tga;image/x-portable-pixmap;video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/x-flv;video/x-ms-wmv;video/3gpp;video/mp2t;video/ogg;audio/mpeg;audio/x-wav;audio/wav;audio/flac;audio/x-flac;audio/ogg;audio/opus;audio/mp4;audio/x-m4a;audio/aac;audio/x-aiff;audio/x-ms-wma;application/pdf;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/vnd.oasis.opendocument.text;application/rtf;text/plain;text/markdown;text/html;text/csv;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.presentation;application/epub+zip;application/x-mobipocket-ebook;application/zip;application/x-tar;application/gzip;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-bzip-compressed-tar;application/x-7z-compressed;application/vnd.rar;application/x-subrip;text/vtt;
+Actions=browse;
+
+[Desktop Action browse]
+Name=Drop Zone
+Exec=@BINDIR@/toolwheel

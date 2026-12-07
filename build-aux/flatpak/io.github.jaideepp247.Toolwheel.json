@@ -1,0 +1,251 @@
+{
+  "id": "io.github.jaideepp247.Toolwheel",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "50",
+  "sdk": "org.gnome.Sdk",
+  "command": "toolwheel",
+  "finish-args": [
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--share=ipc",
+    "--device=dri",
+    "--filesystem=home",
+    "--talk-name=org.freedesktop.Notifications",
+    "--talk-name=org.freedesktop.Flatpak"
+  ],
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/lib/cmake",
+    "/share/pkgconfig",
+    "/share/aclocal",
+    "/share/man",
+    "/share/doc",
+    "/share/gtk-doc",
+    "*.la",
+    "*.a"
+  ],
+  "modules": [
+    {
+      "name": "x264",
+      "config-opts": [
+        "--enable-shared",
+        "--enable-pic",
+        "--disable-cli"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://code.videolan.org/videolan/x264.git",
+          "commit": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55"
+        }
+      ]
+    },
+    {
+      "name": "x265",
+      "buildsystem": "cmake-ninja",
+      "subdir": "source",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+        "-DENABLE_CLI=OFF",
+        "-DENABLE_SHARED=ON"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://bitbucket.org/multicoreware/x265_git/downloads/x265_4.1.tar.gz",
+          "sha256": "a31699c6a89806b74b0151e5e6a7df65de4b49050482fe5ebf8a4379d7af8f29"
+        },
+        {
+          "type": "shell",
+          "commands": [
+            "sed -i '/cmake_policy(SET CMP00\\(25\\|54\\) OLD)/d' source/CMakeLists.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg",
+      "config-opts": [
+        "--enable-gpl",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+        "--disable-ffplay",
+        "--enable-libx264",
+        "--enable-libx265",
+        "--enable-libmp3lame",
+        "--enable-libopus",
+        "--enable-libvpx",
+        "--enable-libwebp",
+        "--enable-libdav1d",
+        "--enable-libaom"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+          "sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"
+        }
+      ]
+    },
+    {
+      "name": "libde265",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DENABLE_SDL=OFF",
+        "-DENABLE_DECODER=OFF",
+        "-DENABLE_ENCODER=OFF"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+          "sha256": "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905"
+        }
+      ]
+    },
+    {
+      "name": "libheif",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_DOCUMENTATION=OFF",
+        "-DWITH_EXAMPLES=OFF",
+        "-DWITH_GDK_PIXBUF=OFF",
+        "-DENABLE_PLUGIN_LOADING=OFF",
+        "-DWITH_LIBDE265=ON",
+        "-DWITH_X265=ON",
+        "-DWITH_DAV1D=ON",
+        "-DWITH_AOM_DECODER=OFF",
+        "-DWITH_AOM_ENCODER=OFF",
+        "-DWITH_SvtEnc=ON"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/strukturag/libheif/releases/download/v1.23.6/libheif-1.23.6.tar.gz",
+          "sha256": "4484346dc5995319dbc11e3a1c35d0a2ec46511ce370900869337fd2c7033125"
+        }
+      ]
+    },
+    {
+      "name": "imagemagick",
+      "config-opts": [
+        "--disable-static",
+        "--disable-docs",
+        "--without-perl",
+        "--without-x",
+        "--with-heic=yes",
+        "--with-jxl=yes",
+        "--with-webp=yes",
+        "--with-openjp2=yes",
+        "--with-rsvg=no"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-34.tar.gz",
+          "sha256": "f5163a573a1c1bff16358d0a592b2fb168ad0fd3b9dc5ff57dc7820eebc5cf79"
+        }
+      ]
+    },
+    {
+      "name": "poppler",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DENABLE_UTILS=ON",
+        "-DENABLE_CPP=OFF",
+        "-DENABLE_GLIB=OFF",
+        "-DENABLE_GOBJECT_INTROSPECTION=OFF",
+        "-DENABLE_QT5=OFF",
+        "-DENABLE_QT6=OFF",
+        "-DENABLE_BOOST=OFF",
+        "-DENABLE_LIBCURL=OFF",
+        "-DENABLE_NSS3=OFF",
+        "-DENABLE_GPGME=OFF",
+        "-DENABLE_LIBOPENJPEG=openjpeg2",
+        "-DBUILD_GTK_TESTS=OFF",
+        "-DBUILD_QT5_TESTS=OFF",
+        "-DBUILD_QT6_TESTS=OFF",
+        "-DBUILD_CPP_TESTS=OFF",
+        "-DBUILD_MANUAL_TESTS=OFF"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://poppler.freedesktop.org/poppler-26.10.0.tar.xz",
+          "sha256": "6792cb7c69205007ad87d2e936cecc5b3a31fac29ab54ffc3175fdb6b2a6ce35"
+        }
+      ]
+    },
+    {
+      "name": "ghostscript",
+      "config-opts": [
+        "--disable-cups",
+        "--disable-gtk",
+        "--without-x",
+        "--without-tesseract",
+        "--without-libpaper"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostscript-10.08.0.tar.xz",
+          "sha256": "c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf"
+        }
+      ]
+    },
+    {
+      "name": "pandoc",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm755 bin/pandoc -t /app/bin"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "only-arches": [
+            "x86_64"
+          ],
+          "url": "https://github.com/jgm/pandoc/releases/download/3.12.1/pandoc-3.12.1-linux-amd64.tar.gz",
+          "sha256": "d0c90410e90204c9ca83b8539fac5c7aed01fd537207e4585849f8abc5df20b8"
+        },
+        {
+          "type": "archive",
+          "only-arches": [
+            "aarch64"
+          ],
+          "url": "https://github.com/jgm/pandoc/releases/download/3.12.1/pandoc-3.12.1-linux-arm64.tar.gz",
+          "sha256": "445d96fd08801fe636cab1158b4f017ee320ac3b7446328b4fe2f902117b19b9"
+        }
+      ]
+    },
+    {
+      "name": "toolwheel",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dnautilus_extension=false"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            ".flatpak-builder",
+            "_build",
+            "_install",
+            "build",
+            "build-dir",
+            "repo",
+            ".venv"
+          ]
+        }
+      ]
+    }
+  ]
+}

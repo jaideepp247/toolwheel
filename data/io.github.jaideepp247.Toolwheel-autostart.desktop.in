@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Toolwheel (background)
+Comment=Keeps Toolwheel ready for the drag-and-tap gesture
+Exec=@BINDIR@/toolwheel --gapplication-service
+Icon=io.github.jaideepp247.Toolwheel
+NoDisplay=true
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

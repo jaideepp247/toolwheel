@@ -1,0 +1,17 @@
+# Packaging is done with Meson (see meson.build); this file only configures dev tools.
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E402", "SIM103", "SIM105", "SIM108"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "slow: conversions that start heavy backends such as LibreOffice",
+]

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-pytest \
+            imagemagick ffmpeg poppler-utils ghostscript \
+            meson ninja-build desktop-file-utils appstream gjs
+
+      - name: Lint
+        run: pipx run ruff check .
+
+      - name: Tests
+        run: python3 -m pytest -q -m "not slow"
+
+      - name: Shell extension tests
+        run: gjs -m tests/test_tap.js
+
+      - name: Meson build, install and validate metadata
+        run: |
+          meson setup _build --prefix="$PWD/_install"
+          meson install -C _build
+          meson test -C _build --print-errorlogs
+          "$PWD/_install/bin/toolwheel" --caps

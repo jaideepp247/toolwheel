@@ -1,0 +1,7 @@
+{
+  "uuid": "toolwheel@jaideepp247.github.io",
+  "name": "Toolwheel",
+  "description": "Drag a file, tap Shift, Ctrl or Alt, and the Toolwheel wheel opens under the cursor so you can drop it onto a format, tool or action. Requires the Toolwheel app.",
+  "shell-version": ["48", "49", "50"],
+  "url": "https://github.com/jaideepp247/toolwheel"
+}

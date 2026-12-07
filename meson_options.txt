@@ -1,0 +1,6 @@
+option('nautilus_extension', type: 'boolean', value: true,
+  description: 'Install the Files (Nautilus) right-click menu item')
+option('gnome_shell_extension', type: 'boolean', value: true,
+  description: 'Install the GNOME Shell extension for the drag-and-tap gesture')
+option('autostart', type: 'boolean', value: true,
+  description: 'Start Toolwheel in the background at log-in so the drag gesture is instant')
