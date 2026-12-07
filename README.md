@@ -55,8 +55,8 @@ sudo apt install ffmpeg libreoffice pandoc 7zip calibre python3-nautilus
 `toolwheel --caps` shows what's available. `scripts/install-local.sh --remove` uninstalls.
 
 A Flatpak is attached to each [release](https://github.com/jaideepp247/toolwheel/releases).
-It includes most converters, but not the drag gesture or the Files menu; see
-[the packaging notes](docs/DEVELOPMENT.md#flatpak).
+It covers images, video, audio, PDFs and Markdown, but not office documents, e-books, the
+drag gesture or the Files menu; see [the packaging notes](docs/DEVELOPMENT.md#flatpak).
 
 ## What it converts
 

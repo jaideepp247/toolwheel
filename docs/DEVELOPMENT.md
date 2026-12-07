@@ -99,26 +99,20 @@ flatpak run io.github.jaideepp247.Toolwheel --caps
 ```
 
 The Flatpak bundles ffmpeg (x264, x265, LAME, Opus, VPx, AOM, dav1d), ImageMagick (HEIC,
-AVIF, WebP, JPEG XL), poppler-utils, Ghostscript and pandoc. LibreOffice, Calibre, 7-Zip
-and qpdf are too big or too niche to bundle, so Toolwheel uses them from the host when
-they're installed there.
+AVIF, WebP, JPEG XL), poppler-utils, Ghostscript and pandoc. It does **not** include
+LibreOffice, Calibre or 7-Zip, and it can't use your system's copies either: that would
+need the `org.freedesktop.Flatpak` permission, a sandbox escape Flathub doesn't allow.
+Install Toolwheel natively (`scripts/install-local.sh`) if you need office documents,
+e-books or 7z.
 
 Sandbox notes:
-
-- **Host tools need `org.freedesktop.Flatpak` access.** Toolwheel runs host programs with
-  `flatpak-spawn --host`, and those run outside the sandbox with your full user rights.
-  To refuse that (you lose only the host-only conversions):
-
-  ```bash
-  flatpak override --user --no-talk-name=org.freedesktop.Flatpak io.github.jaideepp247.Toolwheel
-  ```
 
 - **It can read and write your home folder**, so it can save results next to the
   originals. Other locations need, for example,
   `flatpak override --user --filesystem=/media io.github.jaideepp247.Toolwheel`.
-
 - **Not included:** the Files right-click item (Nautilus can't load extensions from a
-  sandbox) and the Shell extension (install it separately for the drag gesture).
+  sandbox), the Shell extension for the drag gesture (install it from
+  extensions.gnome.org or the release zip) and starting at log-in.
 
 ## Screenshots
 

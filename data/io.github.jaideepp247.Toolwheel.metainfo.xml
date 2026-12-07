@@ -38,6 +38,10 @@
       <image>https://raw.githubusercontent.com/jaideepp247/toolwheel/main/docs/screenshots/convert-light.jpg</image>
     </screenshot>
   </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#b7a6ff</color>
+    <color type="primary" scheme_preference="dark">#3b2a8c</color>
+  </branding>
   <content_rating type="oars-1.1"/>
   <requires>
     <display_length compare="ge">600</display_length>
@@ -47,6 +51,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.1" date="2026-12-07">
+      <description>
+        <p>First public release.</p>
+        <ul>
+          <li>Drag a file, tap Shift, Ctrl or Alt, and drop it on the wheel (GNOME Shell extension, installed separately)</li>
+          <li>The wheel fills in instantly and stays ready in the background</li>
+          <li>Files right-click menu and a drop zone</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-10-18">
       <description>
         <p>First release: convert, tools and actions wheels with a frosted-glass look.</p>

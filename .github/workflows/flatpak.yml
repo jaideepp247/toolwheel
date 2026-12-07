@@ -11,7 +11,7 @@ jobs:
     name: Build Flatpak bundle
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
     steps:
       - uses: actions/checkout@v4
@@ -21,3 +21,17 @@ jobs:
           bundle: toolwheel.flatpak
           manifest-path: build-aux/flatpak/io.github.jaideepp247.Toolwheel.json
           cache-key: flatpak-builder-${{ hashFiles('build-aux/flatpak/*.json') }}
+
+      - name: Flathub lint (manifest and built repo)
+        run: |
+          flatpak-builder-lint manifest build-aux/flatpak/io.github.jaideepp247.Toolwheel.json
+          flatpak-builder-lint repo repo
+
+      - name: Smoke test inside the sandbox
+        run: |
+          flatpak install --user -y --noninteractive toolwheel.flatpak
+          flatpak run io.github.jaideepp247.Toolwheel --caps
+          mkdir -p "$HOME/smoke"
+          flatpak run --command=magick io.github.jaideepp247.Toolwheel -size 64x48 gradient:teal-violet "$HOME/smoke/photo.png"
+          flatpak run io.github.jaideepp247.Toolwheel --run image.to_webp "$HOME/smoke/photo.png"
+          test -s "$HOME/smoke/photo.webp"
