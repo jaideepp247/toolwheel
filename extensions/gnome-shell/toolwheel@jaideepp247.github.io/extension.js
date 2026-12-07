@@ -39,6 +39,8 @@ export default class ToolwheelExtension extends Extension {
             (_display, win) => this._onWindowCreated(win));
         this._pollId = 0;
         this._hideId = 0;
+        this._timeouts = new Set(); // one-shot sources, all removed in disable()
+        this._windows = new Set(); // windows we hold signal connections on
         this._summoned = false;
         this._target = null;
         this._x = this._y = 0;
@@ -56,8 +58,25 @@ export default class ToolwheelExtension extends Extension {
         if (this._hideId)
             GLib.source_remove(this._hideId);
         this._hideId = 0;
+        for (const id of this._timeouts)
+            GLib.source_remove(id);
+        this._timeouts = null;
+        for (const win of this._windows)
+            win.disconnectObject(this);
+        this._windows = null;
         this._target = null;
         this._pointer = null;
+        this._launched = false;
+    }
+
+    // Run fn once after ms; tracked so disable() can cancel it.
+    _later(ms, fn) {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            this._timeouts.delete(id);
+            fn();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timeouts.add(id);
     }
 
     // drag lifecycle ---------------------------------------------------------------
@@ -125,11 +144,10 @@ export default class ToolwheelExtension extends Extension {
                     debug(`${action} ok`);
                 } catch (e) {
                     debug(`${action} failed: ${e.message}`);
+                    if (!this._timeouts)
+                        return; // disabled meanwhile
                     if (action === 'summon' && this._launch())
-                        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 600, () => {
-                            this._activate(action, param);
-                            return GLib.SOURCE_REMOVE;
-                        });
+                        this._later(600, () => this._activate(action, param));
                     else
                         console.warn(`Toolwheel: ${action} failed: ${e.message}`);
                 }
@@ -163,9 +181,8 @@ export default class ToolwheelExtension extends Extension {
             : ['flatpak', 'run', APP_ID, '--gapplication-service'];
         try {
             GLib.spawn_async(null, argv, null, GLib.SpawnFlags.SEARCH_PATH, null);
-            GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
+            this._later(30000, () => {
                 this._launched = false;
-                return GLib.SOURCE_REMOVE;
             });
             return true;
         } catch (e) {
@@ -181,10 +198,7 @@ export default class ToolwheelExtension extends Extension {
         }
         // Two separate events a frame apart: a there-and-back in one go can be coalesced.
         this._pointer.notify_relative_motion(GLib.get_monotonic_time(), 1, 0);
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
-            this._pointer?.notify_relative_motion(GLib.get_monotonic_time(), -1, 0);
-            return GLib.SOURCE_REMOVE;
-        });
+        this._later(20, () => this._pointer?.notify_relative_motion(GLib.get_monotonic_time(), -1, 0));
         debug('nudged pointer');
     }
 
@@ -221,25 +235,21 @@ export default class ToolwheelExtension extends Extension {
             win.make_above();
             // A window that appears under a still pointer only learns about the drag on
             // the next motion; wiggle the pointer so the wheel fills in at once.
-            for (const ms of [40, 120, 250, 450, 800]) {
-                GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-                    this._nudgePointer();
-                    return GLib.SOURCE_REMOVE;
-                });
-            }
+            for (const ms of [40, 120, 250, 450, 800])
+                this._later(ms, () => this._nudgePointer());
         };
+        this._windows.add(win);
         win.connectObject(
             'notify::title', place,
             'notify::wm-class', place,
             'size-changed', place,
             'shown', place,
-            'unmanaged', () => win.disconnectObject(this),
+            'unmanaged', () => {
+                win.disconnectObject(this);
+                this._windows?.delete(win);
+            },
             this);
-        for (const ms of [30, 120, 300, 700, 1500, 3000]) {
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-                place();
-                return GLib.SOURCE_REMOVE;
-            });
-        }
+        for (const ms of [30, 120, 300, 700, 1500, 3000])
+            this._later(ms, place);
     }
 }

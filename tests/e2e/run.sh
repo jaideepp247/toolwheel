@@ -50,6 +50,8 @@ python3 "$repo/tests/e2e/drag_source.py" "$work/photo.png" >"$work/source.log" 2
 sleep 3
 python3 "$repo/tests/e2e/drive.py" "$ring" "$index" "$count" 460 "${E2E_WAIT:-2.5}"
 sleep 4
+# extensions.gnome.org reviewers require a clean disable(): exercise it.
+gnome-extensions disable toolwheel@jaideepp247.github.io && sleep 1 && echo "extension disabled cleanly"
 kill $shell 2>/dev/null || true
 INNER
 
