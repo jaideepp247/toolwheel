@@ -27,33 +27,24 @@ const debug = msg => debugging() && console.log(`Toolwheel: ${msg}`);
 export default class ToolwheelExtension extends Extension {
     enable() {
         this._dnd = global.backend.get_dnd();
-        this._dndIds = [
-            this._dnd.connect('dnd-enter', () => this._onDragBegin()),
-            this._dnd.connect('dnd-position-change', (_dnd, x, y) => {
-                this._x = x;
-                this._y = y;
-            }),
-            this._dnd.connect('dnd-leave', () => this._onDragEnd()),
-        ];
-        this._windowCreatedId = global.display.connect('window-created',
-            (_display, win) => this._onWindowCreated(win));
+        this._dnd.connectObject(
+            'dnd-enter', () => this._onDragBegin(),
+            'dnd-leave', () => this._onDragEnd(),
+            this);
+        global.display.connectObject('window-created',
+            (_display, win) => this._onWindowCreated(win), this);
         this._pollId = 0;
         this._hideId = 0;
         this._timeouts = new Set(); // one-shot sources, all removed in disable()
         this._windows = new Set(); // windows we hold signal connections on
         this._summoned = false;
         this._target = null;
-        this._x = this._y = 0;
     }
 
     disable() {
-        for (const id of this._dndIds ?? [])
-            this._dnd.disconnect(id);
-        this._dndIds = null;
+        this._dnd.disconnectObject(this);
         this._dnd = null;
-        if (this._windowCreatedId)
-            global.display.disconnect(this._windowCreatedId);
-        this._windowCreatedId = 0;
+        global.display.disconnectObject(this);
         this._stopPolling();
         if (this._hideId)
             GLib.source_remove(this._hideId);
@@ -88,8 +79,6 @@ export default class ToolwheelExtension extends Extension {
         }
         const [x, y, mods] = global.get_pointer();
         debug(`drag begin at ${x},${y} mods=${mods}`);
-        this._x = x;
-        this._y = y;
         this._summoned = false;
         this._taps = new TapDetector(mods);
         this._ping(); // wake the app now so the wheel opens instantly on the tap
