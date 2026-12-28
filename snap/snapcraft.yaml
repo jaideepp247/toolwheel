@@ -84,6 +84,7 @@ parts:
     stage-packages:
       - ffmpeg
       - imagemagick
+      - librsvg2-bin
       - libheif-plugin-libde265
       - libheif-plugin-dav1d
       - libheif-plugin-aomenc

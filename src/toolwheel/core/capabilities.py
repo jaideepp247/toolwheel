@@ -16,6 +16,7 @@ from .config import cache_home
 TOOLS: dict[str, tuple[str, ...]] = {
     # magick-im7.* / convert-im6.*: the real names when distro alternatives aren't set up (snaps)
     "magick": ("magick", "magick-im7.q16", "magick-im7.q16hdri", "convert", "convert-im6.q16"),
+    "rsvg-convert": ("rsvg-convert",),
     "ffmpeg": ("ffmpeg",),
     "ffprobe": ("ffprobe",),
     "gs": ("gs",),
@@ -33,6 +34,7 @@ TOOLS: dict[str, tuple[str, ...]] = {
 # Shown in "install X to unlock more" hints.
 APT_PACKAGES = {
     "magick": "imagemagick",
+    "rsvg-convert": "librsvg2-bin",
     "ffmpeg": "ffmpeg",
     "ffprobe": "ffmpeg",
     "gs": "ghostscript",

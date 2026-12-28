@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
@@ -151,7 +150,7 @@ def test_every_builder_produces_argv(registry, stub_caps, options, tmp_path):
         assert commands, op.id
         for argv in commands:
             assert all(isinstance(a, str) for a in argv), (op.id, argv)
-            assert argv[0].startswith("/usr/bin/") or argv[0] == sys.executable, (op.id, argv)
+            assert argv[0].startswith("/usr/bin/"), (op.id, argv)
         joined = " ".join(" ".join(c) for c in commands)
         assert str(work) in joined, f"{op.id} must write into the work dir"
 
@@ -170,11 +169,19 @@ def test_stub_paths_are_paths():
     assert isinstance(Path("x"), Path)
 
 
+def test_svg_command_prefers_rsvg_convert(stub_caps):
+    from toolwheel.core import svg
+
+    assert svg.command(stub_caps, "a.svg", "a.png")[0] == "/usr/bin/rsvg-convert"
+    fallback = svg.command(StubCaps(missing=("rsvg-convert",)), "a.svg", "a.png")
+    assert fallback[1:] == [svg.__file__, "a.svg", "a.png"]
+
+
 def test_missing_svg_support_says_what_to_install(monkeypatch, tmp_path):
     from gi.repository import GdkPixbuf
 
     from toolwheel.core import svg
 
     monkeypatch.setattr(GdkPixbuf.Pixbuf, "get_formats", lambda: [])
-    with pytest.raises(SystemExit, match="librsvg2-common"):
+    with pytest.raises(SystemExit, match="librsvg2-bin"):
         svg.render(str(tmp_path / "a.svg"), str(tmp_path / "a.png"))

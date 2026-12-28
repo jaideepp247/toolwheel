@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import sys
-
 from ..core import svg
 from ..core.registry import Category, Context, Operation
 
@@ -35,7 +33,7 @@ def _target(ext: str, label: str, extra, keywords=()) -> Operation:
         args = [a.replace("{q}", q) for a in extra]
         if ctx.kind == "svg":  # dot-file: an intermediate, not a result
             png = str(ctx.workdir / ".rendered.png")
-            return [[sys.executable, svg.__file__, ctx.src, png],
+            return [svg.command(ctx.caps, ctx.src, png),
                     [*ctx.tool("magick"), png, *args, ctx.out(ext)]]
         return [[*ctx.tool("magick"), *magick_input(ctx, ext), *args, ctx.out(ext)]]
 

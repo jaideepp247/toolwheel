@@ -1,5 +1,9 @@
-"""Render an SVG to PNG with gdk-pixbuf (librsvg). ImageMagick's built-in SVG reader
-drops gradients and other features. Run as a script, so a bad file can't hang the app:
+"""Render an SVG to PNG with librsvg. ImageMagick's built-in SVG reader drops gradients
+and other features.
+
+``rsvg-convert`` does it when installed. Otherwise this file runs as a script and uses
+gdk-pixbuf; that needs a desktop session on newer GNOME, where images are decoded in a
+sandboxed helper process:
 
     python3 svg.py INPUT.svg OUTPUT.png
 """
@@ -11,6 +15,13 @@ import sys
 SCALE = 2  # SVG sizes are nominal; twice that looks sharp without being huge
 MAX_SIDE = 8192
 FALLBACK_SIDE = 1024  # no usable width/height in the file
+
+
+def command(caps, src: str, dst: str) -> list[str]:
+    if caps.has("rsvg-convert"):  # with --zoom, width and height are upper limits
+        return [*caps.tool("rsvg-convert"), "--zoom", str(SCALE), "--width", str(MAX_SIDE),
+                "--height", str(MAX_SIDE), "--keep-aspect-ratio", "--output", dst, src]
+    return [sys.executable, __file__, src, dst]
 
 
 def target_size(width: int, height: int) -> tuple[int, int]:
@@ -27,7 +38,7 @@ def render(src: str, dst: str) -> None:
     from gi.repository import GdkPixbuf
 
     if not any(fmt.get_name() == "svg" for fmt in GdkPixbuf.Pixbuf.get_formats()):
-        sys.exit("SVG support is missing. Install the librsvg2-common package.")
+        sys.exit("SVG support is missing. Install the librsvg2-bin package.")
     _format, width, height = GdkPixbuf.Pixbuf.get_file_info(src)
     pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(src, *target_size(width, height), True)
     pixbuf.savev(dst, "png", [], [])

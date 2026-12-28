@@ -16,7 +16,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-pytest \
-            imagemagick ffmpeg poppler-utils ghostscript librsvg2-common \
+            imagemagick ffmpeg poppler-utils ghostscript librsvg2-bin \
             meson ninja-build desktop-file-utils appstream gjs
 
       - name: Lint

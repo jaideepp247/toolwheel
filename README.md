@@ -39,7 +39,7 @@ Toolwheel from the app grid and drop files on it. In the wheel, the arrow keys a
 On Ubuntu 25.04 or newer, or another distro with GNOME 48+:
 
 ```bash
-sudo apt install python3-gi gir1.2-adw-1 imagemagick poppler-utils ghostscript librsvg2-common
+sudo apt install python3-gi gir1.2-adw-1 imagemagick poppler-utils ghostscript librsvg2-bin
 git clone https://github.com/jaideepp247/toolwheel && cd toolwheel
 scripts/install-local.sh
 ```
