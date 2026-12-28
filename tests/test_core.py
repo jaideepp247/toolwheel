@@ -3,6 +3,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 from toolwheel.core.capabilities import parse_magick_formats
 from toolwheel.core.config import Options
 from toolwheel.core.formats import kind_of, normalize_ext, split_name
@@ -166,3 +168,13 @@ def test_paths_with_spaces_stay_single_arguments(registry, stub_caps, options, t
 
 def test_stub_paths_are_paths():
     assert isinstance(Path("x"), Path)
+
+
+def test_missing_svg_support_says_what_to_install(monkeypatch, tmp_path):
+    from gi.repository import GdkPixbuf
+
+    from toolwheel.core import svg
+
+    monkeypatch.setattr(GdkPixbuf.Pixbuf, "get_formats", lambda: [])
+    with pytest.raises(SystemExit, match="librsvg2-common"):
+        svg.render(str(tmp_path / "a.svg"), str(tmp_path / "a.png"))

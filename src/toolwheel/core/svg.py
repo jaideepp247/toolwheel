@@ -26,6 +26,8 @@ def render(src: str, dst: str) -> None:
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf
 
+    if not any(fmt.get_name() == "svg" for fmt in GdkPixbuf.Pixbuf.get_formats()):
+        sys.exit("SVG support is missing. Install the librsvg2-common package.")
     _format, width, height = GdkPixbuf.Pixbuf.get_file_info(src)
     pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(src, *target_size(width, height), True)
     pixbuf.savev(dst, "png", [], [])
