@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import sys
+
+from ..core import svg
 from ..core.registry import Category, Context, Operation
 
 IMAGE_IN = frozenset({
@@ -15,24 +18,25 @@ MULTI_FRAME_TARGETS = {"gif", "tiff", "webp", "pdf"}
 
 
 def magick_input(ctx: Context, target: str | None = None) -> list[str]:
-    """Input arguments: density for vectors, first frame when needed, EXIF orientation."""
-    args: list[str] = []
+    """Input arguments: first frame when needed, EXIF orientation."""
     src = ctx.src
-    if ctx.kind == "svg":
-        args += ["-density", "192", "-background", "none"]
     if ctx.kind in MULTI_FRAME and (target or ctx.kind) not in MULTI_FRAME_TARGETS:
         src += "[0]"
-    return [*args, src, "-auto-orient"]
+    return [src, "-auto-orient"]
 
 
 def _readable(kind: str, caps) -> bool:
-    return caps.magick_reads(kind)
+    return kind == "svg" or caps.magick_reads(kind)
 
 
 def _target(ext: str, label: str, extra, keywords=()) -> Operation:
     def build(ctx: Context):
         q = str(ctx.options.image_quality)
         args = [a.replace("{q}", q) for a in extra]
+        if ctx.kind == "svg":  # dot-file: an intermediate, not a result
+            png = str(ctx.workdir / ".rendered.png")
+            return [[sys.executable, svg.__file__, ctx.src, png],
+                    [*ctx.tool("magick"), png, *args, ctx.out(ext)]]
         return [[*ctx.tool("magick"), *magick_input(ctx, ext), *args, ctx.out(ext)]]
 
     return Operation(

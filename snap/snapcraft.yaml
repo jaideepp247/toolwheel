@@ -13,8 +13,10 @@ description: |
   audio (MP4, WebM, MKV, MP3, FLAC, Opus…), PDFs, Markdown and archives, and has tools
   to compress, resize, rotate, merge and split.
 
-  The drag-and-tap gesture needs the Toolwheel GNOME Shell extension, available from
-  the project's releases. Source code: https://github.com/jaideepp247/toolwheel
+  To drag a file and tap Shift, Ctrl or Alt, also install the Toolwheel GNOME Shell
+  extension (GNOME 48 or newer): https://extensions.gnome.org/extension/12192/toolwheel/
+
+  Source code: https://github.com/jaideepp247/toolwheel
 grade: stable
 confinement: strict
 license: GPL-3.0-or-later

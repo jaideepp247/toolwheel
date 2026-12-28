@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from toolwheel.core.capabilities import parse_magick_formats
@@ -75,6 +76,14 @@ def test_options_roundtrip(tmp_path):
     assert Options.load(path).image_quality == Options().image_quality
 
 
+def test_svg_render_size():
+    from toolwheel.core.svg import target_size
+
+    assert target_size(100, 50) == (200, 100)
+    assert target_size(10000, 5000) == (8192, 4096)
+    assert target_size(0, 0) == (1024, 1024)
+
+
 def test_registry_ids_unique_and_complete(registry):
     for op in registry:
         assert op.id and op.label and op.inputs, op.id
@@ -140,7 +149,7 @@ def test_every_builder_produces_argv(registry, stub_caps, options, tmp_path):
         assert commands, op.id
         for argv in commands:
             assert all(isinstance(a, str) for a in argv), (op.id, argv)
-            assert argv[0].startswith("/usr/bin/"), (op.id, argv)
+            assert argv[0].startswith("/usr/bin/") or argv[0] == sys.executable, (op.id, argv)
         joined = " ".join(" ".join(c) for c in commands)
         assert str(work) in joined, f"{op.id} must write into the work dir"
 

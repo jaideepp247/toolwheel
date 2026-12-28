@@ -34,6 +34,10 @@ jobs:
           toolwheel --run pdf.to_png doc.pdf
           toolwheel --run pdf.compress doc.pdf
           toolwheel --run image.to_pdf photo.png
+          # SVG gradients must survive: left edge red, right edge blue
+          cp "$GITHUB_WORKSPACE/tests/data/gradient.svg" logo.svg
+          toolwheel --run image.to_png logo.svg
+          test "$(convert logo.png -format '%[fx:p{2,20}.r>0.8 && p{2,20}.b<0.2 && p{77,20}.b>0.8 && p{77,20}.r<0.2]' info:)" = 1
           ls -la
           toolwheel --run image.to_jpg photo.avif   # AVIF decode too
           test -s photo.webp && test -s photo.avif && test -s photo.jpg && test -s "doc (merged).pdf" && test -s "doc (compressed).pdf"

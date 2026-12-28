@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import shutil
 import zipfile
+from pathlib import Path
 
 import pytest
 from gi.repository import GLib
@@ -47,6 +48,22 @@ def require(samples, key):
 def test_image_conversions(registry, real_caps, options, samples, op_id, sig):
     out = run(registry, real_caps, options, op_id, [require(samples, "png")])
     assert len(out) == 1 and magic(out[0]).startswith(sig)
+
+
+def test_svg_keeps_gradients(registry, real_caps, options, tmp_path):
+    """ImageMagick's own SVG reader can render gradients as black."""
+    from gi.repository import GdkPixbuf
+
+    src = tmp_path / "logo.svg"
+    shutil.copy(Path(__file__).parent / "data" / "gradient.svg", src)
+    out = run(registry, real_caps, options, "image.to_png", [src])
+    assert [p.name for p in out] == ["logo.png"]
+    pix = GdkPixbuf.Pixbuf.new_from_file(str(out[0]))
+    assert (pix.get_width(), pix.get_height()) == (80, 40)
+    data, stride, ch = pix.get_pixels(), pix.get_rowstride(), pix.get_n_channels()
+    left, right = data[20 * stride:][:3], data[20 * stride + 79 * ch:][:3]
+    assert left[0] > 200 and left[2] < 60, left
+    assert right[2] > 200 and right[0] < 60, right
 
 
 def test_never_overwrites(registry, real_caps, options, samples):

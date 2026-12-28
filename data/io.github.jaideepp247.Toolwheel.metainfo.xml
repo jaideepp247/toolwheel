@@ -51,6 +51,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.2" date="2026-12-28">
+      <description>
+        <p>SVG files now keep their gradients and colours when converted.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-07">
       <description>
         <p>First public release.</p>
